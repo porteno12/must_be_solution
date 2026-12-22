@@ -242,6 +242,12 @@ fieldset.field>legend+*{clear:both}
 .field:focus-within>.lab .badge,.field:focus-within>legend .badge{animation:wig .5s}
 @keyframes wig{25%{transform:rotate(-12deg) scale(1.12)}75%{transform:rotate(12deg) scale(1.12)}}
 .names{display:grid;gap:14px;margin-top:6px}.names label{display:block;font-weight:600;margin-bottom:4px}
+.bub small{color:var(--muted);line-height:1.4}
+.mlrow{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px}
+.tiles:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}
+.capother{margin-top:14px}.capother label{display:block;font-weight:700;margin-bottom:6px}
+h1:focus{outline:none}
+.tile span{height:100%;box-sizing:border-box;align-content:center}
 .lab,fieldset.field>legend{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem}
 .guide h2{color:var(--ink);font-size:1.1rem}
 .guide ol{list-style:none;padding:0;gap:12px}
@@ -310,7 +316,7 @@ const COLS = [
   ...[1,2,3,4,5].flatMap(n=>[["problem"+n,`בעיה ${n}`],["where"+n,`בעיה ${n}: איפה`],["bothers"+n,`בעיה ${n}: את מי מטרידה`]]),
   ["presented","הבעיה שהוצגה במעגל"],["surprised","בעיה שהפתיעה אותי"],
   ["hobbies","תחביבים"],["clubs","חוגים וספורט"],["work","עבודה או התנדבות"],["people","אנשים מעניינים"],["future","חלומות לעתיד"],["missing","מה חסר או מעצבן"],
-  ["caps","הפתרון יכול"],["purpose","מה הפתרון יעשה"],["platform","איפה יעבוד"],
+  ["chosen","הבעיה שנבחרה"],["caps","הפתרון יכול"],["purpose","מה הפתרון יעשה"],["platform","איפה יעבוד"],
   ["idea1","רעיון 1"],["idea2","רעיון 2"],["idea3","רעיון 3"],
   ["favorite","הרעיון המועדף"],["excite","כמה מלהיב (1-5)"],["research","שאלת מחקר"]
 ];
@@ -358,11 +364,11 @@ const ICONS={
 };
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 
-const QICON={name:"user",superpower:"bolt",problem:"alert",where:"pin",bothers:"people",photo:"camera",presented:"talk",surprised:"eye",missing:"puzzle",caps:"gear",purpose:"star",platform:"phone",idea:"bulb",favorite:"heart",excite:"flame",research:"search"};
+const QICON={name:"user",superpower:"bolt",problem:"alert",where:"pin",bothers:"people",photo:"camera",presented:"talk",surprised:"eye",missing:"puzzle",chosen:"alert",caps:"gear",purpose:"star",platform:"phone",idea:"bulb",favorite:"heart",excite:"flame",research:"search"};
 const badge=k=>`<span class="badge">${ico(k)}</span>`;
 const qb=f=>badge(QICON[String(f.key).replace(/\d$/,"")]||"pen");
 const OICON={"תלמידות ותלמידים":"people","צוות ההוראה":"board","צוות בית הספר":"gear","הורים":"home","כל בית הספר":"flag"};
-const CICON=["bell","chart","map","share","star","chat","game","eye"];
+const CICON=["bell","chart","map","share","star","chat","game","eye","pen"];
 const GICON={2:["people","search","camera","pen"],5:["bulb","list","spark"],6:["puzzle","pen"]};
 const TRACK=["bolt","search","talk","map","phone","puzzle","flag"];
 /* צבע עמוד, שני גוני אור ואייקונים מרחפים לכל שלב */
@@ -436,12 +442,13 @@ const STEPS = [
       {key:"hobbies",label:"תחביבים",icon:"heart",ph:"מה כיף לך לעשות?"},
       {key:"clubs",label:"חוגים וספורט",icon:"medal",ph:"איפה את/ה משתתף/ת?"},
       {key:"work",label:"עבודה או התנדבות",icon:"bag",ph:"איפה?"},
-      {key:"people",label:"אנשים מעניינים",icon:"people",ph:"מישהו או מישהי עם עסק או תפקיד מעניין"},
+      {key:"people",label:"אנשים שאני מכיר/ה",icon:"people",hint:"למשל: הורה, מאמן או בעל עסק. במה הם עוסקים?",ph:""},
       {key:"future",label:"חלומות לעתיד",icon:"star",ph:"מה היית רוצה לעשות?"}]},
     {key:"missing",type:"textarea",label:"באחד התחומים האלה, מה חסר, מעצבן או יכול להיות טוב יותר?",required:true}]},
   {title:"מה פתרון טכנולוגי יכול לעשות?", kicker:"שלב 5",
-   guide:["לחשוב על הבעיה שהכי מעניינת אותך.","לסמן כל יכולת שיכולה לעזור לפתור אותה. אפשר לסמן כמה יכולות.","לא צריך לדעת לתכנת. את הבנייה נעשה בהמשך השנה בעזרת בינה מלאכותית."],
+   guide:["בחרו בעיה אחת: מתוך חמש הבעיות שתיעדתם, או ממפת החיים.","לסמן כל יכולת שיכולה לעזור לפתור אותה. אפשר לסמן כמה יכולות.","לא צריך לדעת לתכנת. את הבנייה נעשה בהמשך השנה בעזרת בינה מלאכותית."],
    fields:[
+    {key:"chosen",type:"pick",label:"על איזו בעיה אתם עובדים?",hint:"הבעיות שתיעדתם, ומה שכתבתם במפת החיים:",extra:"missing",required:true},
     {key:"caps",type:"caps",label:"הפתרון שלי יכול...",options:[
       ["להזכיר ולנהל","כמו תזכורות ביומן"],
       ["לשמור מידע ולהציג אותו בגרף","כמו סופר צעדים"],
@@ -450,7 +457,8 @@ const STEPS = [
       ["להמליץ באופן אישי","כמו Spotify"],
       ["לענות ולהסביר","כמו צ'אט AI"],
       ["ללמד ולתרגל דרך משחק","כמו Duolingo"],
-      ["לזהות מה רואים בתמונה","כמו Google Lens"]]},
+      ["לזהות מה רואים בתמונה","כמו Google Lens"],
+      ["אחר","אם אף אפשרות לא מתאימה"]]},
     {key:"purpose",type:"tiles",multi:true,label:"מה הפתרון שלך יעשה?",options:[["לנהל","list"],["לשפר","up"],["לפתור בעיה","puzzle"],["להציע משהו חדש","spark"]]},
     {key:"platform",type:"tiles",label:"איפה הוא יעבוד?",options:[["אתר","globe"],["אנדרואיד","phone"],["אייפון","phone"],["עוד לא יודע/ת","q"]]}]},
   {title:"מפגש המפות", kicker:"שלב 6",
@@ -513,15 +521,15 @@ function fieldHTML(f){
       return `<fieldset class="field" id="${id}"><legend>${qb(f)}<span>${esc(f.label)}${req}</span></legend><div class="tiles">${f.options.map(([o,ic],i)=>{
         const ch=f.multi?arr.includes(o):v===o;
         return `<label class="tile"><input type="${t}" name="${f.key}" id="${id}-${i}" data-k="${f.key}" value="${esc(o)}"${ch?" checked":""}><span>${ico(ic)}${esc(o)}</span></label>`}).join("")}</div>${f.multi?"":otherInput(f,v,id)}${err}</fieldset>`}
-    case"pick":{const opts=[1,2,3,4,5].map(n=>A["problem"+n]).filter(x=>x&&x.trim());
+    case"pick":{const opts=[...new Set([...[1,2,3,4,5].map(n=>A["problem"+n]),f.extra?A[f.extra]:""].filter(x=>x&&x.trim()))];
       if(!opts.length) return fieldHTML({...f,type:"text"});
-      return `<fieldset class="field" id="${id}"><legend>${qb(f)}<span>${esc(f.label)}${req}</span></legend><p class="hint">אלה הבעיות שתיעדת בציד:</p><div class="picks">${opts.map((o,i)=>
+      return `<fieldset class="field" id="${id}"><legend>${qb(f)}<span>${esc(f.label)}${req}</span></legend><p class="hint">${esc(f.hint||"אלה הבעיות שתיעדת בציד:")}</p><div class="picks">${opts.map((o,i)=>
         `<label class="pick"><input type="radio" name="${f.key}" id="${id}-${i}" data-k="${f.key}" value="${esc(o)}"${v===o?" checked":""}><span><i>${i+1}</i>${esc(o)}</span></label>`).join("")}</div>${err}</fieldset>`}
     case"lifemap":return `<div class="lifemap"><div class="me" aria-hidden="true"><span>העולם<br>שלי</span></div>${f.sub.map((b,i)=>
-        `<div class="bub b${i}"><label for="f-${b.key}">${ico(b.icon)}${esc(b.label)}</label><input type="text" id="f-${b.key}" data-k="${b.key}" value="${esc(A[b.key])}" placeholder="${esc(b.ph)}"></div>`).join("")}</div>`;
+        `<div class="bub b${i}"><label for="f-${b.key}">${ico(b.icon)}${esc(b.label)}</label>${b.hint?`<small id="h-${b.key}">${esc(b.hint)}</small>`:""}<input type="text" id="f-${b.key}" data-k="${b.key}" value="${esc(A[b.key])}" placeholder="${esc(b.ph)}"${b.hint?` aria-describedby="h-${b.key}"`:""}></div>`).join("")}</div>`;
     case"caps":{const arr=Array.isArray(v)?v:[];
       return `<fieldset class="field" id="${id}"><legend>${qb(f)}<span>${esc(f.label)}</span></legend><div class="caps">${f.options.map(([t,ex],i)=>
-        `<label class="cap"><input type="checkbox" name="caps" id="${id}-${i}" data-k="caps" value="${esc(t)}"${arr.includes(t)?" checked":""}><span>${ico(CICON[i])}<b>${esc(t)}</b><small>${esc(ex)}</small></span></label>`).join("")}</div></fieldset>`}
+        `<label class="cap"><input type="checkbox" name="caps" id="${id}-${i}" data-k="caps" value="${esc(t)}"${arr.includes(t)?" checked":""}><span>${ico(CICON[i])}<b>${esc(t)}</b><small>${esc(ex)}</small></span></label>`).join("")}</div><div class="capother" id="capother"${arr.includes("אחר")?"":" hidden"}><label for="f-caps_other">הפתרון שלי יכול...</label><input type="text" id="f-caps_other" data-k="caps_other" value="${esc(A.caps_other)}" placeholder="להשלים במילים שלכם"></div></fieldset>`}
     case"madlib":return `<fieldset class="madlib" id="${id}"><legend>${qb(f)}<span>${esc(f.label)}${req}</span></legend><div class="mlrow">${ML.map(([p,w])=>
         `<span class="mlw">${w}</span><input type="text" class="ml" id="${id}_${p}" data-k="${f.key}_${p}" value="${esc(A[f.key+"_"+p])}" aria-label="${esc(f.label)}: ${w}..."${reqA}>`).join("")}</div>${err}</fieldset>`;
     case"fav":{const opts=["idea1","idea2","idea3"].map((k,i)=>({val:`רעיון ${i+1}`,txt:A[k]})).filter((o,i)=>i<2||o.txt);
@@ -600,7 +608,8 @@ document.getElementById("main").addEventListener("click",e=>{if(e.target.type===
 function onEdit(e){
   const el=e.target, k=el.dataset&&el.dataset.k; if(!k) return;
   delete A._id; /* שינוי אחרי ניסיון שליחה נשלח כתשובה חדשה ולא הולך לאיבוד */
-  if(el.type==="checkbox"){const arr=new Set(A[k]||[]);el.checked?arr.add(el.value):arr.delete(el.value);A[k]=[...arr]}
+  if(el.type==="checkbox"){const arr=new Set(A[k]||[]);el.checked?arr.add(el.value):arr.delete(el.value);A[k]=[...arr];
+    if(k==="caps"&&el.value==="אחר"){document.getElementById("capother").hidden=!el.checked;if(el.checked&&e.type==="change")document.getElementById("f-caps_other").focus()}}
   else if(el.type==="radio"){if(el.checked){A[k]=el.value;const o=document.getElementById("f-"+k+"_other");if(o){o.hidden=el.value!=="אחר";if(!o.hidden&&e.type==="change")o.focus()}}}
   else A[k]=el.value;
   if(e.type==="change"&&el.checked){const q=el.parentElement.getBoundingClientRect();burst(q.left+q.width/2,q.top+q.height/2)}
@@ -637,7 +646,7 @@ function answers(){
     if(v==null) return [title,""];
     if(v==="אחר"&&A[k+"_other"]) return [title,"אחר: "+A[k+"_other"]];
     if(k==="favorite"){const t=A["idea"+String(v).slice(-1)];return [title,t?`${v}: ${t}`:v]}
-    return [title,Array.isArray(v)?v.join(", "):v]});
+    return [title,Array.isArray(v)?v.map(x=>x==="אחר"&&A[k+"_other"]?"אחר: "+A[k+"_other"]:x).join(", "):v]});
 }
 let sending=false;
 async function send(){
